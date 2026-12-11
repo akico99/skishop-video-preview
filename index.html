@@ -688,19 +688,25 @@
         .store-tour-title { margin-top:11px; font-size:21px; font-weight:900; line-height:1.3; letter-spacing:-.02em; word-break:keep-all; }
         .store-tour-desc { margin-top:7px; color:rgba(255,255,255,.72); font-size:12.5px; line-height:1.65; word-break:keep-all; }
         .store-tour-points { display:none; }
-        .store-tour-stage { width:min(100%, 320px, calc((100vh - 220px) * 9 / 16)); margin:20px auto 0; }
-        @supports (height:100svh) { .store-tour-stage { width:min(100%, 320px, calc((100svh - 220px) * 9 / 16)); } }
+        .store-tour-stage { width:min(100%, 320px, calc((100vh - 270px) * 9 / 16)); margin:20px auto 0; }
+        @supports (height:100svh) { .store-tour-stage { width:min(100%, 320px, calc((100svh - 270px) * 9 / 16)); } }
         .store-tour-frame { position:relative; aspect-ratio:9/16; overflow:hidden; border-radius:22px; background:#000; box-shadow:0 26px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.14); }
-        .store-tour-frame video { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; cursor:pointer; }
-        /* 버튼은 위쪽에 둠: 모바일 오른쪽 아래에 떠 있는 카톡·전화 버튼과 겹치지 않도록 */
-        .store-tour-frame::after { content:''; position:absolute; inset:0 0 auto; height:20%; background:linear-gradient(rgba(0,0,0,.45), transparent); pointer-events:none; }
-        .store-tour-btn { position:absolute; z-index:2; display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid rgba(255,255,255,.35); background:rgba(15,23,42,.5); color:#fff; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:background .2s ease, transform .2s ease; }
-        .store-tour-btn:hover { background:rgba(15,23,42,.72); }
+        /* 유튜브 쇼츠(9:16)를 같은 비율의 틀에 꽉 채움 — 위아래 검은 띠 없음 */
+        .store-tour-frame iframe, .store-tour-player { position:absolute; inset:0; display:block; width:100%; height:100%; border:0; }
+        /* 유튜브가 재생을 시작하기 전까지 세로 썸네일을 덮어 둠(검은 화면 깜빡임 방지) */
+        .store-tour-poster { position:absolute; inset:0; z-index:1; width:100%; height:100%; object-fit:cover; transition:opacity .45s ease; }
+        .store-tour.is-ready .store-tour-poster { opacity:0; pointer-events:none; }
+        .store-tour-ytlink { display:none; position:absolute; z-index:2; left:50%; bottom:22px; height:40px; padding:0 16px; border-radius:999px; background:rgba(15,23,42,.7); font-size:13px; font-weight:800; transform:translateX(-50%); white-space:nowrap; }
+        .store-tour.is-error .store-tour-ytlink { display:inline-flex; }
+        .store-tour.is-error .store-tour-controls, .store-tour.is-error .store-tour-progress { display:none; }
+        /* 유튜브 정책상 플레이어 위에 버튼을 덮지 않음 → 소리·일시정지 버튼과 진행 막대는 영상 아래에 */
+        .store-tour-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.08); color:#fff; transition:background .2s ease, transform .2s ease; }
+        .store-tour-btn:hover { background:rgba(255,255,255,.16); }
         .store-tour-btn:focus-visible { outline:3px solid #c4b5fd; outline-offset:2px; }
-        .store-tour-sound { left:12px; top:12px; height:34px; padding:0 13px; border-radius:999px; font-size:12px; font-weight:800; }
-        .store-tour-play { right:12px; top:12px; width:34px; height:34px; border-radius:50%; font-size:12px; }
-        .store-tour.is-paused .store-tour-play { right:auto; left:50%; top:50%; width:64px; height:64px; font-size:20px; transform:translate(-50%,-50%); background:rgba(15,23,42,.55); }
-        .store-tour-progress { position:absolute; z-index:2; left:14px; right:14px; bottom:7px; height:3px; overflow:hidden; border-radius:999px; background:rgba(255,255,255,.28); pointer-events:none; }
+        .store-tour-controls { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; }
+        .store-tour-sound, .store-tour-play { height:36px; padding:0 14px; border-radius:999px; font-size:12px; font-weight:800; }
+        .store-tour.is-paused .store-tour-play { background:#fff; color:#5744b4; border-color:#fff; }
+        .store-tour-progress { height:3px; margin:10px 6px 0; overflow:hidden; border-radius:999px; background:rgba(255,255,255,.22); }
         .store-tour-progress span { display:block; height:100%; background:#fff; transform:scaleX(0); transform-origin:left; }
         .store-tour-cta { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin-top:20px; }
         .store-tour-cta-main { display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:0 20px; border-radius:14px; background:#fff; color:#5744b4; font-size:14px; font-weight:900; box-shadow:0 10px 24px rgba(0,0,0,.25); transition:transform .2s ease; }
@@ -717,7 +723,7 @@
             .store-tour-points { display:grid; gap:11px; margin-top:22px; color:rgba(255,255,255,.86); font-size:14px; font-weight:700; }
             .store-tour-points li { display:flex; align-items:center; gap:10px; }
             .store-tour-points i { width:28px; height:28px; display:grid; place-items:center; flex-shrink:0; border-radius:9px; background:rgba(196,181,253,.16); color:#c4b5fd; font-size:12px; }
-            .store-tour-stage { grid-area:stage; width:min(clamp(240px, 26vw, 340px), calc((100vh - 230px) * 9 / 16)); min-width:220px; margin:0; }
+            .store-tour-stage { grid-area:stage; width:min(clamp(240px, 26vw, 340px), calc((100vh - 290px) * 9 / 16)); min-width:220px; margin:0; }
             .store-tour-cta { grid-area:cta; align-self:start; justify-content:flex-start; margin-top:26px; }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -1291,14 +1297,15 @@
         </div>
         <div class="store-tour-stage">
             <div class="store-tour-frame">
-                <video id="store-tour-video" muted loop playsinline preload="none" disableremoteplayback
-                       poster="assets/video/store-tour-poster.jpg" width="720" height="1280"
-                       aria-label="매장 둘러보기 영상: 스키복 진열대, 헬멧 진열, 스키복 시착, 스태프의 부츠 피팅 장면">
-                    <source src="assets/video/store-tour.mp4" type="video/mp4">
-                </video>
+                <!-- 영상은 유튜브 쇼츠에서 재생(우리 서버에는 영상 파일 없음). 쇼츠를 바꾸려면 data-youtube-id만 바꾸면 됩니다. -->
+                <div id="store-tour-player" class="store-tour-player" data-youtube-id="VbfU9kwz-5g"></div>
+                <img id="store-tour-poster" class="store-tour-poster" src="https://i.ytimg.com/vi/VbfU9kwz-5g/oar2.jpg" alt="" width="1080" height="1920" loading="lazy" decoding="async">
+                <a id="store-tour-ytlink" class="store-tour-btn store-tour-ytlink" href="https://youtube.com/shorts/VbfU9kwz-5g" target="_blank" rel="noopener"><i class="fa-brands fa-youtube" aria-hidden="true"></i>유튜브에서 보기</a>
+            </div>
+            <div class="store-tour-progress" aria-hidden="true"><span id="store-tour-bar"></span></div>
+            <div class="store-tour-controls">
                 <button type="button" id="store-tour-sound" class="store-tour-btn store-tour-sound" aria-pressed="false"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>소리 켜기</span></button>
-                <button type="button" id="store-tour-play" class="store-tour-btn store-tour-play" aria-label="영상 재생"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
-                <div class="store-tour-progress" aria-hidden="true"><span id="store-tour-bar"></span></div>
+                <button type="button" id="store-tour-play" class="store-tour-btn store-tour-play" aria-label="영상 재생"><i class="fa-solid fa-play" aria-hidden="true"></i><span>재생</span></button>
             </div>
         </div>
         <div class="store-tour-cta">
@@ -3635,66 +3642,150 @@ window.addEventListener('load', openFromHash);
 window.addEventListener('hashchange', openFromHash);
 </script>
 <script>
-// ===== 매장 미리 둘러보기 영상 =====
-// 화면에 보일 때만 소리 없이 자동 재생하고, 벗어나면 멈춥니다(데이터·배터리 절약).
+// ===== 매장 미리 둘러보기 영상 (유튜브 쇼츠) =====
+// 영역이 가까워지면 유튜브 플레이어를 불러오고, 화면에 보일 때만 소리 없이 자동 재생, 벗어나면 멈춥니다.
 // 소리 켜기·일시정지는 손님이 직접 고르고, '동작 줄이기' 설정이면 누를 때만 재생합니다.
+// 유튜브를 불러오지 못하면 썸네일 위에 '유튜브에서 보기' 링크를 보여 줍니다.
 (function () {
     var box = document.getElementById('store-tour');
-    var video = document.getElementById('store-tour-video');
-    if (!box || !video) return;
+    var holder = document.getElementById('store-tour-player');
+    if (!box || !holder) return;
+    var VIDEO_ID = holder.getAttribute('data-youtube-id');
     var soundBtn = document.getElementById('store-tour-sound');
     var playBtn = document.getElementById('store-tour-play');
     var bar = document.getElementById('store-tour-bar');
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var userPaused = reduceMotion;
+    var userPaused = reduceMotion;   // 손님이 직접 멈춘 상태(다시 보여도 자동 재생 안 함)
     var inView = false;
-    var raf = 0;
-    video.muted = true;
+    var player = null, ready = false, loading = false;
+    var playing = false, muted = true, autoPausing = false, timer = 0;
 
     function renderPlay() {
-        var playing = !video.paused;
         box.classList.toggle('is-paused', !playing);
         playBtn.setAttribute('aria-label', playing ? '영상 일시정지' : '영상 재생');
-        playBtn.innerHTML = playing ? '<i class="fa-solid fa-pause" aria-hidden="true"></i>' : '<i class="fa-solid fa-play" aria-hidden="true"></i>';
+        playBtn.innerHTML = playing ? '<i class="fa-solid fa-pause" aria-hidden="true"></i><span>일시정지</span>' : '<i class="fa-solid fa-play" aria-hidden="true"></i><span>재생</span>';
     }
     function renderSound() {
-        soundBtn.setAttribute('aria-pressed', String(!video.muted));
-        soundBtn.innerHTML = video.muted
+        soundBtn.setAttribute('aria-pressed', String(!muted));
+        soundBtn.innerHTML = muted
             ? '<i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>소리 켜기</span>'
             : '<i class="fa-solid fa-volume-high" aria-hidden="true"></i><span>소리 끄기</span>';
     }
-    function tick() {
-        if (video.duration) bar.style.transform = 'scaleX(' + (video.currentTime / video.duration) + ')';
-        raf = video.paused ? 0 : requestAnimationFrame(tick);
+    function startTimer() {
+        clearInterval(timer);
+        timer = setInterval(function () {
+            try {
+                var d = player.getDuration(), t = player.getCurrentTime();
+                if (d) bar.style.transform = 'scaleX(' + Math.min(1, t / d) + ')';
+            } catch (e) {}
+        }, 200);
     }
-    function tryPlay() {
-        var p = video.play();
-        if (p && p.catch) p.catch(function () { renderPlay(); });   // 자동 재생이 막히면 가운데 재생 버튼을 보여 줌
+    function showFallback() {
+        box.classList.add('is-error');
+        box.classList.remove('is-ready');
+        playing = false;
+        clearInterval(timer);
     }
-    video.addEventListener('play', function () { renderPlay(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
-    video.addEventListener('pause', renderPlay);
+    function play() {
+        if (!ready) { load(); return; }   // 준비되면 onReady에서 재생
+        player.playVideo();
+    }
+    function autoPause() {
+        if (!ready) return;
+        var st = player.getPlayerState();
+        if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) return;
+        autoPausing = true;
+        player.pauseVideo();
+    }
+    // 썸네일은 플레이어가 준비될 때까지만 보여 줌(유튜브 플레이어를 가리지 않도록 늦어도 1.5초 뒤 걷음)
+    function reveal() { box.classList.add('is-ready'); }
+    function createPlayer() {
+        player = new YT.Player('store-tour-player', {
+            host: 'https://www.youtube-nocookie.com',
+            videoId: VIDEO_ID,
+            width: '100%',
+            height: '100%',
+            playerVars: {
+                autoplay: 0, mute: 1, controls: 0, loop: 1, playlist: VIDEO_ID, playsinline: 1,
+                rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0, disablekb: 1, enablejsapi: 1,
+                origin: location.origin
+            },
+            events: {
+                onReady: function (e) {
+                    ready = true;
+                    var f = e.target.getIframe();
+                    f.setAttribute('title', '매장 둘러보기 영상: 스키복 진열대, 헬멧 진열, 스키복 시착, 스태프의 부츠 피팅 장면');
+                    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+                    if (muted) e.target.mute(); else e.target.unMute();
+                    if (inView && !userPaused && !document.hidden) { e.target.playVideo(); setTimeout(reveal, 1500); }
+                    else reveal();
+                },
+                onStateChange: function (e) {
+                    var S = YT.PlayerState;
+                    if (e.data === S.PLAYING) {
+                        playing = true;
+                        reveal();
+                        startTimer();
+                    } else if (e.data === S.PAUSED) {
+                        playing = false;
+                        // 화면을 벗어나 자동으로 멈춘 게 아니면, 손님이 영상을 눌러 멈춘 것
+                        if (!autoPausing) userPaused = true;
+                        autoPausing = false;
+                        clearInterval(timer);
+                    } else if (e.data === S.ENDED) {
+                        e.target.seekTo(0, true);
+                        e.target.playVideo();
+                    }
+                    renderPlay();
+                },
+                onError: showFallback
+            }
+        });
+    }
+    function load() {
+        if (loading) return;
+        loading = true;
+        if (window.YT && window.YT.Player) { createPlayer(); return; }
+        var prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () { if (prev) prev(); createPlayer(); };
+        var s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.async = true;
+        s.onerror = showFallback;
+        document.head.appendChild(s);
+        setTimeout(function () { if (!ready) showFallback(); }, 15000);
+    }
+
     playBtn.addEventListener('click', function () {
-        if (video.paused) { userPaused = false; tryPlay(); }
-        else { userPaused = true; video.pause(); }
+        if (playing) { userPaused = true; if (ready) player.pauseVideo(); }
+        else { userPaused = false; play(); }
     });
-    video.addEventListener('click', function () { playBtn.click(); });
     soundBtn.addEventListener('click', function () {
-        video.muted = !video.muted;
-        if (!video.muted && video.paused) { userPaused = false; tryPlay(); }
+        muted = !muted;
+        if (ready) { if (muted) player.mute(); else player.unMute(); }
+        if (!muted && !playing) { userPaused = false; play(); }
         renderSound();
     });
-    if ('IntersectionObserver' in window) {
+    document.getElementById('store-tour-poster').addEventListener('click', function () { playBtn.click(); });
+    // 첫 화면(슬라이드·견적) 로딩과 겹치지 않게, 페이지가 다 뜬 뒤에 지켜보기 시작
+    function watch() {
+        if (!('IntersectionObserver' in window)) { load(); return; }
+        // 화면에 가까워지면 미리 유튜브 플레이어를 불러옴
+        var near = new IntersectionObserver(function (entries) {
+            if (entries[0].isIntersecting) { load(); near.disconnect(); }
+        }, { rootMargin: '600px 0px' });
+        near.observe(box);
         new IntersectionObserver(function (entries) {
             inView = entries[0].isIntersecting;
-            if (inView && !userPaused && !document.hidden) tryPlay();
-            else if (!inView && !video.paused) video.pause();
-        }, { threshold: 0.35 }).observe(video);
-    } else if (!userPaused) {
-        tryPlay();
+            if (inView && !userPaused && !document.hidden) play();
+            else if (!inView) autoPause();
+        }, { threshold: 0.35 }).observe(box.querySelector('.store-tour-frame'));
     }
+    if (document.readyState === 'complete') watch();
+    else window.addEventListener('load', watch);
     document.addEventListener('visibilitychange', function () {
-        if (document.hidden) video.pause();
-        else if (inView && !userPaused) tryPlay();
+        if (document.hidden) autoPause();
+        else if (inView && !userPaused) play();
     });
     renderPlay();
     renderSound();
